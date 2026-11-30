@@ -1,0 +1,11 @@
+{
+  "pairing.title": "Bluetooth pairing",
+  "pairing.device": "Device",
+  "pairing.enterPin": "Enter the PIN from your device, then press Enter.",
+  "pairing.enterPasskey": "Enter the passkey from your device, then press Enter.",
+  "pairing.confirmCode": "Confirm that this code matches the one shown on your device.",
+  "pairing.displayCode": "Code shown on your device:",
+  "pairing.confirm": "Confirm",
+  "pairing.cancel": "Cancel",
+  "pairing.ok": "OK"
+}

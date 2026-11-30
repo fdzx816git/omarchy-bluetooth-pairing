@@ -1,0 +1,11 @@
+{
+  "pairing.title": "Parowanie Bluetooth",
+  "pairing.device": "Urządzenie",
+  "pairing.enterPin": "Wpisz PIN wyświetlony na urządzeniu i naciśnij Enter.",
+  "pairing.enterPasskey": "Wpisz hasło wyświetlone na urządzeniu i naciśnij Enter.",
+  "pairing.confirmCode": "Potwierdź, że ten kod jest taki sam jak na urządzeniu.",
+  "pairing.displayCode": "Kod wyświetlony na urządzeniu:",
+  "pairing.confirm": "Potwierdź",
+  "pairing.cancel": "Anuluj",
+  "pairing.ok": "OK"
+}
