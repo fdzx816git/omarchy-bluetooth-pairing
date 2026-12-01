@@ -46,6 +46,17 @@ If the plugin is already in place, just run `omarchy plugin enable t7.bluetooth-
 The service starts with the shell. Pair as usual from the Bluetooth panel;
 when BlueZ asks for a code, the dialog appears.
 
+## Uninstall
+
+```sh
+omarchy plugin disable t7.bluetooth-pairing
+rm -rf ~/.config/omarchy/plugins/t7.bluetooth-pairing
+```
+
+Disabling unregisters the agent and restores the stock `bt-agent` behavior on
+the next shell restart. No Omarchy configuration is modified: enabling only
+adds the plugin id to `~/.config/omarchy/shell.json`.
+
 ## Development
 
 ```sh
