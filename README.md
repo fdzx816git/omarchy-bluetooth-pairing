@@ -38,8 +38,17 @@ to English for the other languages).
 ## Install
 
 ```sh
-git clone https://github.com/fdzx816git/omarchy-bluetooth-pairing.git \
-  ~/.config/omarchy/plugins/t7.bluetooth-pairing
+omarchy plugin add https://github.com/fdzx816git/omarchy-bluetooth-pairing.git --enable
+```
+
+`omarchy plugin add` validates the manifest, rescans plugins and then enables
+the service, so the freshly cloned plugin is already known to the running
+shell. Add `--yes` to skip the confirmation prompts in scripts.
+
+If you cloned manually instead, rescan before enabling:
+
+```sh
+omarchy-shell shell rescanPlugins
 omarchy plugin enable t7.bluetooth-pairing
 ```
 
