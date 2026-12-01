@@ -1,5 +1,7 @@
 # Bluetooth PIN Pairing
 
+[![Validate](https://github.com/fdzx816git/omarchy-bluetooth-pairing/actions/workflows/validate.yml/badge.svg)](https://github.com/fdzx816git/omarchy-bluetooth-pairing/actions/workflows/validate.yml)
+
 An Omarchy shell **service** plugin that gives Bluetooth pairing a dialog for
 PINs, passkeys and displayed codes. It works with the Bluetooth widget you
 already use (`omarchy.bluetooth`, Bluetooth Monitor, `bluetoothctl`): nothing in
@@ -61,8 +63,22 @@ adds the plugin id to `~/.config/omarchy/shell.json`.
 
 ```sh
 omarchy plugin validate .
+python3 tests/check_manifest.py
 python3 -m unittest discover -s tests
 ```
 
 Saving plugin code reloads it automatically. `omarchy restart shell` forces a
 full restart.
+
+## GitHub automation
+
+No OpenCode or local machine is needed:
+
+- **Validate** runs on every push, pull request and manual dispatch. It checks
+  the manifest and required files, compiles the Python agent, and runs the unit
+  tests.
+- **Release** runs when a `v*` tag is pushed (or on manual dispatch). It repeats
+  the checks and attaches `t7.bluetooth-pairing.tar.gz` to the GitHub release.
+
+The CI runners install `python3-dbus` and `python3-gi`, the only Python
+bindings the agent needs.

@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Python D-Bus bindings
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-dbus python3-gi
+
+      - name: Validate before packaging
+        run: |
+          python3 tests/check_manifest.py
+          python3 -m compileall -q scripts
+          python3 -m unittest discover -s tests
+
+      - name: Build plugin archive
+        run: |
+          mkdir -p dist
+          git archive --format=tar.gz --prefix=t7.bluetooth-pairing/ \
+            -o dist/t7.bluetooth-pairing.tar.gz HEAD
+
+      - name: Attach archive to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/t7.bluetooth-pairing.tar.gz
+          generate_release_notes: true
