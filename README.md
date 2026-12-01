@@ -36,8 +36,12 @@ to English for the other languages).
 ## Install
 
 ```sh
+git clone https://github.com/fdzx816git/omarchy-bluetooth-pairing.git \
+  ~/.config/omarchy/plugins/t7.bluetooth-pairing
 omarchy plugin enable t7.bluetooth-pairing
 ```
+
+If the plugin is already in place, just run `omarchy plugin enable t7.bluetooth-pairing`.
 
 The service starts with the shell. Pair as usual from the Bluetooth panel;
 when BlueZ asks for a code, the dialog appears.
