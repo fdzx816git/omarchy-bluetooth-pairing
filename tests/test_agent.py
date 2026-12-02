@@ -1,6 +1,7 @@
 import importlib.util
 import os
 import unittest
+from unittest import mock
 
 SCRIPT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -44,6 +45,23 @@ class AgentTests(unittest.TestCase):
         self.assertTrue(agent.is_just_works_code("000000"))
         self.assertFalse(agent.is_just_works_code(123456))
         self.assertFalse(agent.is_just_works_code(None))
+
+    def test_concurrent_pairing_requests_are_rejected_without_extra_callbacks(self):
+        emitted = []
+        scheduled = []
+        errors = []
+        agent._pending.clear()
+        with mock.patch.object(agent, "device_info", return_value=("Device", "00:00:00:00:00:00")), \
+                mock.patch.object(agent, "emit", side_effect=emitted.append), \
+                mock.patch.object(agent.GLib, "timeout_add", side_effect=lambda *args: scheduled.append(args) or 1):
+            agent.ask("pin", "/org/bluez/hci0/dev_X", lambda *args: None, lambda error: None)
+            agent.ask("confirm", "/org/bluez/hci0/dev_Y", lambda *args: None, errors.append, code="123456")
+        self.assertEqual(len(agent._pending), agent.MAX_PENDING_REQUESTS)
+        self.assertEqual(len(scheduled), agent.MAX_PENDING_REQUESTS)
+        self.assertEqual(len(emitted), agent.MAX_PENDING_REQUESTS)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Another pairing request is in progress", str(errors[0]))
+        agent._pending.clear()
 
     def test_message_is_one_json_line(self):
         captured = []

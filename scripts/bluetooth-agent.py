@@ -35,6 +35,9 @@ AGENT_IFACE = "org.bluez.Agent1"
 MANAGER_IFACE = "org.bluez.AgentManager1"
 CAPABILITY = "KeyboardDisplay"
 REQUEST_TIMEOUT = 60
+# The shell can show only one pairing dialog. Serialize requests instead of
+# accumulating unbounded pending callbacks or replacing an active prompt.
+MAX_PENDING_REQUESTS = 1
 
 _lock = threading.Lock()
 _pending = {}
@@ -88,9 +91,7 @@ def device_info(path):
 
 
 def reject(reason="Canceled by user"):
-    error = dbus.exceptions.DBusException("org.bluez.Error.Rejected")
-    error.set_message(reason)
-    return error
+    return dbus.exceptions.DBusException(reason, name="org.bluez.Error.Rejected")
 
 
 def is_just_works_code(passkey):
@@ -116,17 +117,30 @@ def validate(mode, text):
 
 def ask(mode, device, reply, error, code="", entered=0):
     """Show a dialog and answer the D-Bus call when the shell replies."""
+    with _lock:
+        busy = len(_pending) >= MAX_PENDING_REQUESTS
+    if busy:
+        log("reject busy mode=%s" % mode)
+        error(reject("Another pairing request is in progress"))
+        return
+
     name, address = device_info(device)
     request_id = uuid.uuid4().hex
     with _lock:
-        _pending[request_id] = {
-            "event": threading.Event(),
-            "reply": reply,
-            "error": error,
-            "mode": mode,
-            "created": time.monotonic(),
-            "result": None,
-        }
+        busy = len(_pending) >= MAX_PENDING_REQUESTS
+        if not busy:
+            _pending[request_id] = {
+                "event": threading.Event(),
+                "reply": reply,
+                "error": error,
+                "mode": mode,
+                "created": time.monotonic(),
+                "result": None,
+            }
+    if busy:
+        log("reject busy mode=%s" % mode)
+        error(reject("Another pairing request is in progress"))
+        return
 
     log("ask %s id=%s" % (mode, request_id[:8]))
     emit({
@@ -204,10 +218,11 @@ class PairingAgent(Object):
     @method(AGENT_IFACE, in_signature="", out_signature="")
     def Cancel(self):
         with _lock:
-            for request_id, request in list(_pending.items()):
+            for request in _pending.values():
                 request["result"] = {"action": "cancel"}
                 request["event"].set()
-                emit({"type": "done", "id": request_id})
+        # The scheduled settle() on the GLib main loop rejects the D-Bus
+        # request, removes it and emits a single "done" for each request.
 
     @method(AGENT_IFACE, in_signature="o", out_signature="s",
             async_callbacks=("reply", "error"))
@@ -228,7 +243,7 @@ class PairingAgent(Object):
             return
         ask("confirm", device, reply, error, code="%06d" % int(passkey))
 
-    @method(AGENT_IFACE, in_signature="ou", out_signature="",
+    @method(AGENT_IFACE, in_signature="os", out_signature="",
             async_callbacks=("reply", "error"))
     def DisplayPinCode(self, device, pincode, reply, error):
         show_code("display", device, clean(str(pincode), 16))
