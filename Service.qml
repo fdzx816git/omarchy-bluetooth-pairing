@@ -77,6 +77,10 @@ Item {
         if (!message || typeof message !== "object") return
 
         if (message.type === "request") {
+          // Never let a burst of concurrent BlueZ requests replace an active
+          // pairing prompt. Informational displays cannot displace it either.
+          let active = root.request
+          if (active && active.id !== message.id && active.mode !== "display") return
           root.request = message
           pinInput.text = ""
           if (message.mode === "display") displayTimer.restart()
